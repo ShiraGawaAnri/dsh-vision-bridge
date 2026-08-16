@@ -1,29 +1,34 @@
+[中文](README.zh.md) | [English](README.md)
+
 # dsh-vision-bridge
 
-DSH profile bundle: when a session uses a model that cannot accept image input
-(DeepSeek and friends), instead of the native "the current model does not
-support images" rejection this plugin:
+A DSH profile bundle for sessions running models that cannot accept image
+input (DeepSeek and similar). Instead of the native "the current model does
+not support images" rejection, the plugin runs the following pipeline:
 
 1. materializes the image into the session workspace (`.dsh-vision-bridge/`);
 2. rewrites the user message (via the sanctioned `agent/pre-step` channel) into
    a `[图片桥接]` instruction carrying the image paths;
-3. registers a **system-prompt rule** (order 150) forcing the model to call the
-   configured vision tool (default `vision_glance`, fuzzy-selectable like
-   `glance` / `ground` / `detect`, matched against the agent's real toolset)
-   and answer from its analysis — the tool call card and its result appear in
-   the conversation;
-4. patches `llm.stream` so historical image blocks become a placeholder before
-   a text-only adapter serializes the conversation.
+3. registers a **system-prompt rule** (order 150) requiring the model to call
+   the configured vision tool (default `vision_glance`, fuzzy-selectable such
+   as `glance` / `ground` / `detect`, matched against the agent's actual
+   toolset) and answer from its analysis — the tool-call card and its result
+   appear in the conversation;
+4. patches `llm.stream` to strip image blocks — including images nested inside
+   tool results — replacing them with a placeholder before a text-only adapter
+   serializes the conversation.
 
 Sessions whose agent preset matches **excluded presets** (default `minimal`,
 the two-tool preset) are NOT bridged: their images are replaced with the
-original "model does not support images" notice text.
+original "model does not support images" notice text. The preset a session
+runs is resolved the same way DSH itself resolves it: the newest
+`agent-preset/selected` event wins, with the creation-time header as fallback.
 
 ## Why the native rejection happens (DSH itself)
 
 - `dsh-host-apiproxy`'s `prompt` RPC rejects image messages *before* they enter
   the session when `llm.resolveModelInfo().inputModalities` lacks `image`
-  (that is the banner you see).
+  (that is the banner shown in the UI).
 - The DeepSeek adapter throws `UNSUPPORTED_CONTENT` on any message containing
   image blocks at serialization time.
 
@@ -69,7 +74,7 @@ Configuration is persisted through the DSH settings service (namespace
 - Standard/cordis presets have the `skill` tool; the `minimal` preset does not
   (it is excluded by default).
 
-## Install
+## Installation
 
 Unzip the bundle, then add it to a profile:
 
@@ -78,9 +83,9 @@ unzip dsh-vision-bridge.zip -d dsh-vision-bridge
 dsh plugin --profile web add ./dsh-vision-bridge
 ```
 
-(or copy the extracted folder into the profile's `node_modules/@dsh-external/`
-and reconcile plugins; `dsh plugin` forwards to pnpm in the profile
-directory.)
+(`dsh plugin` forwards to pnpm in the profile directory. Alternatively, copy
+the extracted folder into the profile's `node_modules/@dsh-external/` and
+reconcile plugins.)
 
 ## Known limitations
 
