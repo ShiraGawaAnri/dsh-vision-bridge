@@ -12,7 +12,8 @@ DSH profile 插件包:面向使用不支持图片模型的会话(如 DeepSeek)�
    (默认 `vision_glance`,支持模糊输入 `glance` / `ground` / `detect`,
    按 agent 实际工具集模糊匹配)分析图片,再基于结果回答——工具调用卡片
    与结果会正常显示在会话中;
-4. 补丁 `llm.stream`,在文本型 adapter 序列化前剥离图片块(包括嵌套在
+4. 补丁 `llm.streamWithRegistration`(`llm.stream` 与 agent 循环 prepared-call
+   路径的共同分派漏斗),在文本型 adapter 序列化前剥离图片块(包括嵌套在
    工具结果内的图片块),替换为占位文本。
 
 命中**排除的会话预设**(默认 `minimal` 极简模式,仅 bash + 文件编辑工具)的
@@ -32,7 +33,7 @@ DSH profile 插件包:面向使用不支持图片模型的会话(如 DeepSeek)�
 | --- | --- |
 | 准入 | 给 `llm.resolveModelInfo` 打补丁,桥接模型返回含 `image` 的模态 |
 | 当前消息 | `agent/pre-step` 落盘图片并注入"调用视觉工具"指令 |
-| 历史兜底 | 给 `llm.stream` 打补丁,adapter 序列化前剥离图片块 |
+| 历史兜底 | 给 `llm.streamWithRegistration`(共同分派漏斗)打补丁,adapter 序列化前剥离图片块 |
 
 ## 设置(设置 → 视觉桥接)
 

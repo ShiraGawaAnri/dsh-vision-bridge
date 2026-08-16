@@ -14,9 +14,10 @@ not support images" rejection, the plugin runs the following pipeline:
    as `glance` / `ground` / `detect`, matched against the agent's actual
    toolset) and answer from its analysis — the tool-call card and its result
    appear in the conversation;
-4. patches `llm.stream` to strip image blocks — including images nested inside
-   tool results — replacing them with a placeholder before a text-only adapter
-   serializes the conversation.
+4. patches `llm.streamWithRegistration` — the dispatch funnel behind both
+   `llm.stream` and the agent loop's prepared-call path — to strip image blocks
+   (including images nested inside tool results), replacing them with a
+   placeholder before a text-only adapter serializes the conversation.
 
 Sessions whose agent preset matches **excluded presets** (default `minimal`,
 the two-tool preset) are NOT bridged: their images are replaced with the
@@ -38,7 +39,7 @@ This plugin intervenes at three layers:
 | --- | --- |
 | Admission | Patches `llm.resolveModelInfo` so bridged models report an `image` input modality |
 | Current message | `agent/pre-step` materializes the image and injects the vision-tool instruction |
-| History | Patches `llm.stream` to strip image blocks before adapter serialization |
+| History | Patches `llm.streamWithRegistration` (the shared dispatch funnel) to strip image blocks before adapter serialization |
 
 ## Settings (Settings → 视觉桥接)
 
