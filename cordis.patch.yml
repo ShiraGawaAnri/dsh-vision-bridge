@@ -1,0 +1,6 @@
+# dsh-vision-bridge bundle patch: mounts the plugin into a profile layer stack.
+# No runtime config is required. Users can override or disable it in their own
+# profile patch layer using the same id.
+- insert:
+    - id: vision-bridge
+      name: '@dsh-external/dsh-vision-bridge'
